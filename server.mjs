@@ -43,6 +43,8 @@ const db = new Pool({
     connectionTimeoutMillis: 5000,
     max: 3,
 });
+// Sin este manejador, una conexión inactiva que se corta (reinicio de la base) tumba el proceso.
+db.on('error', (error) => console.error('Conexión inactiva con la base perdida:', error.message));
 
 const TYPES = {
     marketplace: { type: 'marketplace.sales_order.confirmed', source: 'marketplace' },
