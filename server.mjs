@@ -78,11 +78,11 @@ const page = String.raw`<!doctype html>
 <body><main class="wrap">
   <header><div><h1>Prueba de pedidos · Grupo H</h1><p>Publica mensajes de Marketplace, Almacén y Compras; comprueba por separado su llegada al tópico y el procesamiento local.</p></div><span class="tag">Entorno local</span></header>
   <div class="notice"><strong>Publicación real en el tópico compartido.</strong> Al enviar, se publica en Google Cloud y también se copia al emulador local para que el backend de Docker la procese. Usa datos de prueba. La clave de servicio permanece en el servidor.</div>
-  <section class="card"><div class="row"><label class="order">ID compartido del pedido<input id="salesOrderId" maxlength="90" required></label><button class="secondary" id="newOrder" type="button">Nuevo ID de pedido</button></div><p class="small">Usa el mismo ID en Marketplace y Almacén. Si envías solo uno, el backend lo registra y espera el mensaje complementario para crear el despacho.</p></section>
+  <section class="card"><div class="row"><label class="order">ID compartido del pedido<input id="salesOrderId" maxlength="58" required></label><button class="secondary" id="newOrder" type="button">Nuevo ID de pedido</button></div><p class="small">Usa el mismo ID en Marketplace y Almacén. Si envías solo uno, el backend lo registra y espera el mensaje complementario para crear el despacho.</p></section>
   <form class="card" id="marketplace"><h2>1. Marketplace · Pedido confirmado</h2><p>Envía los datos del cliente y de la dirección de entrega.</p>
     <div class="grid">
       <label>Nombre del cliente<input name="name" value="Cliente de prueba" maxlength="150" required></label>
-      <label>Teléfono<input name="phone" value="+59170000000" maxlength="30" required></label>
+      <label>Teléfono<input name="phone" value="+59170000000" minlength="5" maxlength="30" required></label>
       <label>Correo (opcional)<input name="email" type="email" value="cliente.prueba@example.com" maxlength="150"></label>
       <label>Prioridad<select name="priority"><option value="normal">Normal</option><option value="urgent">Urgente</option></select></label>
       <label class="wide">Dirección<input name="address" value="Av. Arce 2345, La Paz" maxlength="500" required></label>
@@ -95,7 +95,7 @@ const page = String.raw`<!doctype html>
   </form>
   <form class="card" id="inventory"><h2>2. Almacén · Bultos listos</h2><p>Envía la preparación y las dimensiones/peso de los bultos del mismo pedido.</p>
     <div class="grid">
-      <label>ID del almacén<input name="warehouseId" value="WH-LPZ-01" maxlength="100" required></label>
+      <label>ID del almacén<input name="warehouseId" value="WH-LPZ-01" maxlength="64" required></label>
       <label>Disponible desde<input name="availableFrom" type="datetime-local" required></label>
       <label>Largo (cm)<input name="lengthCm" type="number" min="0.1" step="0.1" value="40" required></label>
       <label>Ancho (cm)<input name="widthCm" type="number" min="0.1" step="0.1" value="30" required></label>
@@ -110,20 +110,20 @@ const page = String.raw`<!doctype html>
   <form class="card" id="procurement"><h2>3. Compras · Recojo en proveedor</h2><p>Envía una solicitud, actualización o cancelación de recojo vinculada a una orden de compra.</p>
     <div class="grid">
       <label>Acción<select name="action"><option value="requested">Solicitar recojo</option><option value="updated">Actualizar solicitud</option><option value="cancelled">Cancelar solicitud</option></select></label>
-      <label>ID de orden de compra<input name="purchaseOrderId" value="PO-WEB-PRUEBA-001" maxlength="90" required></label>
-      <label>ID del proveedor<input name="supplierId" value="SUP-PRUEBA-001" maxlength="100" required></label>
+      <label>ID de orden de compra<input name="purchaseOrderId" value="PO-WEB-PRUEBA-001" maxlength="64" required></label>
+      <label>ID del proveedor<input name="supplierId" value="SUP-PRUEBA-001" maxlength="64" required></label>
       <label>Nombre del proveedor<input name="supplierName" value="Proveedor de prueba S.R.L." maxlength="150" required></label>
       <label>Contacto<input name="contactName" value="Contacto de prueba" maxlength="150"></label>
-      <label>Teléfono del contacto<input name="contactPhone" value="+59170000000" maxlength="30"></label>
+      <label>Teléfono del contacto<input name="contactPhone" value="+59170000000" minlength="5" maxlength="30"></label>
       <label>Correo del contacto<input name="contactEmail" type="email" value="proveedor.prueba@example.com" maxlength="150"></label>
-      <label>ID del almacén destino<input name="warehouseId" value="WH-LPZ-01" maxlength="100" required></label>
+      <label>ID del almacén destino<input name="warehouseId" value="WH-LPZ-01" maxlength="64" required></label>
       <label class="wide">Dirección del proveedor<input name="address" value="Av. 20 de Octubre, cerca de Plaza San Pedro" maxlength="500" required></label>
       <label class="wide">Referencia<input name="reference" value="Dirección de proveedor de prueba" maxlength="500"></label>
       <label>Latitud<input name="latitude" type="number" step="0.000001" value="-16.5000" required></label>
       <label>Longitud<input name="longitude" type="number" step="0.000001" value="-68.1300" required></label>
       <label>Recojo desde<input name="startsAt" type="datetime-local" required></label>
       <label>Recojo hasta<input name="endsAt" type="datetime-local" required></label>
-      <label>ID de producto<input name="productId" value="SKU-PRUEBA-001" maxlength="100" required></label>
+      <label>ID de producto<input name="productId" value="SKU-PRUEBA-001" maxlength="64" required></label>
       <label>Descripción del producto<input name="productDescription" value="Producto de prueba" maxlength="300"></label>
       <label>Cantidad<input name="quantity" type="number" min="1" step="1" value="2" required></label>
       <label>Bultos estimados<input name="packages" type="number" min="1" step="1" value="1"></label>
@@ -220,6 +220,25 @@ function sendJson(response, status, payload) {
     response.set('Cache-Control', 'no-store').status(status).json(payload);
 }
 
+// Límites de los contratos de mensajes del backend. Un dato fuera de ellos se rechaza aquí, antes de publicar.
+const ID_MAX = 64;
+// El id de bulto es `<pedido>-PKG-1` y también está limitado a 64 caracteres.
+const SALES_ORDER_ID_MAX = ID_MAX - '-PKG-1'.length;
+const HANDLING_CONDITION = /^[A-Z][A-Z0-9_]{1,39}$/;
+const EMAIL = /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i;
+
+function phoneText(value, name) {
+    const text = requiredText(value, name, 30);
+    if (text.length < 5) throw new Error(`${name} debe tener al menos 5 caracteres.`);
+    return text;
+}
+
+function emailText(value, name) {
+    const text = requiredText(value, name, 150);
+    if (!EMAIL.test(text)) throw new Error(`${name} no es válido.`);
+    return text;
+}
+
 function messageAttributes(envelope) {
     return {
         messageId: envelope.messageId,
@@ -247,18 +266,17 @@ function buildEnvelope(source, rawData) {
     if (!definition) throw new Error('Selecciona Marketplace, Almacén o Compras.');
     if (!rawData || typeof rawData !== 'object' || Array.isArray(rawData)) throw new Error('Datos del mensaje inválidos.');
     const entityId = source === 'procurement'
-        ? requiredText(rawData.purchaseOrderId, 'ID de orden de compra', 90)
-        : requiredText(rawData.salesOrderId, 'ID del pedido', 90);
+        ? requiredText(rawData.purchaseOrderId, 'ID de orden de compra', ID_MAX)
+        : requiredText(rawData.salesOrderId, 'ID del pedido', SALES_ORDER_ID_MAX);
     const now = new Date().toISOString();
     let type = definition.type;
     let data;
     if (source === 'marketplace') {
         const recipient = {
             name: requiredText(rawData.recipient?.name, 'Nombre del cliente', 150),
-            phone: requiredText(rawData.recipient?.phone, 'Teléfono', 30),
+            phone: phoneText(rawData.recipient?.phone, 'Teléfono'),
         };
-        if (rawData.recipient?.email) recipient.email = requiredText(rawData.recipient.email, 'Correo', 150);
-        if (recipient.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient.email)) throw new Error('El correo del cliente no es válido.');
+        if (rawData.recipient?.email) recipient.email = emailText(rawData.recipient.email, 'Correo del cliente');
         const address = {
             line: requiredText(rawData.deliveryAddress?.line, 'Dirección', 500),
         };
@@ -272,7 +290,7 @@ function buildEnvelope(source, rawData) {
     } else if (source === 'inventory') {
         if (!Array.isArray(rawData.packages) || rawData.packages.length !== 1) throw new Error('Ingresa un bulto de prueba.');
         const pkg = rawData.packages[0];
-        const warehouseId = requiredText(rawData.warehouseId, 'ID de almacén', 100);
+        const warehouseId = requiredText(rawData.warehouseId, 'ID de almacén', ID_MAX);
         const item = {
             packageId: `${entityId}-PKG-1`,
             lengthCm: numberInRange(pkg.lengthCm, 'Largo', 0.1, 10_000),
@@ -289,7 +307,10 @@ function buildEnvelope(source, rawData) {
             physicallyPacked: rawData.physicallyPacked === true,
         };
         if (Array.isArray(rawData.handlingConditions) && rawData.handlingConditions.length) {
-            data.handlingConditions = rawData.handlingConditions;
+            if (!rawData.handlingConditions.every((condition) => typeof condition === 'string' && HANDLING_CONDITION.test(condition))) {
+                throw new Error('Cada condición de manipulación va en MAYÚSCULAS, por ejemplo FRAGILE.');
+            }
+            data.handlingConditions = [...new Set(rawData.handlingConditions)];
         }
     } else {
         const action = rawData.action;
@@ -303,7 +324,7 @@ function buildEnvelope(source, rawData) {
         } else {
             type = action === 'requested' ? 'procurement.pickup.requested' : 'procurement.pickup.updated';
             const supplier = {
-                supplierId: requiredText(rawData.supplier?.supplierId, 'ID del proveedor', 100),
+                supplierId: requiredText(rawData.supplier?.supplierId, 'ID del proveedor', ID_MAX),
                 name: requiredText(rawData.supplier?.name, 'Nombre del proveedor', 150),
             };
             const contact = rawData.contact;
@@ -324,29 +345,29 @@ function buildEnvelope(source, rawData) {
             if (!Array.isArray(rawData.products) || rawData.products.length !== 1) throw new Error('Ingresa un producto de prueba.');
             const product = rawData.products[0];
             const products = [{
-                productId: requiredText(product.productId, 'ID del producto', 100),
+                productId: requiredText(product.productId, 'ID del producto', ID_MAX),
                 quantity: numberInRange(product.quantity, 'Cantidad', 1, 1_000_000),
             }];
             if (!Number.isInteger(products[0].quantity)) throw new Error('La cantidad debe ser un número entero.');
             if (product.description) products[0].description = requiredText(product.description, 'Descripción del producto', 300);
             data = {
                 purchaseOrderId: entityId, recordVersion, updatedAt: now, supplier, pickupAddress, pickupWindow,
-                warehouseId: requiredText(rawData.warehouseId, 'ID del almacén destino', 100), products,
+                warehouseId: requiredText(rawData.warehouseId, 'ID del almacén destino', ID_MAX), products,
             };
             if (action === 'requested') data.approvedAt = now;
             if (contact && (contact.name || contact.phone || contact.email)) {
                 data.contact = {
                     name: requiredText(contact.name, 'Nombre del contacto', 150),
-                    phone: requiredText(contact.phone, 'Teléfono del contacto', 30),
+                    phone: phoneText(contact.phone, 'Teléfono del contacto'),
                 };
-                if (contact.email) {
-                    data.contact.email = requiredText(contact.email, 'Correo del contacto', 150);
-                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.contact.email)) throw new Error('El correo del contacto no es válido.');
-                }
+                if (contact.email) data.contact.email = emailText(contact.email, 'Correo del contacto');
             }
             if (rawData.estimates) {
                 data.estimates = {};
                 if (rawData.estimates.packages !== undefined) data.estimates.packages = numberInRange(rawData.estimates.packages, 'Bultos estimados', 1, 1_000_000);
+                if (data.estimates.packages !== undefined && !Number.isInteger(data.estimates.packages)) {
+                    throw new Error('Los bultos estimados deben ser un número entero.');
+                }
                 if (rawData.estimates.weightKg !== undefined) data.estimates.weightKg = numberInRange(rawData.estimates.weightKg, 'Peso estimado', 0.01, 100_000);
                 if (rawData.estimates.volumeM3 !== undefined) data.estimates.volumeM3 = numberInRange(rawData.estimates.volumeM3, 'Volumen estimado', 0.001, 1_000_000);
                 if (!Object.keys(data.estimates).length) delete data.estimates;
