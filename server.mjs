@@ -447,6 +447,19 @@ app.post('/api/publish', async (request, response) => {
         backend: { status: 'not_sent' },
         dispatch: null,
     };
+    // El tópico compartido no permite retirar un mensaje: antes de publicar en él se comprueba que la copia
+    // para el backend tenga destino (el emulador pierde sus tópicos cuando se reinicia).
+    try {
+        const [exists] = await local.topic(envelope.type).exists();
+        if (!exists) throw new Error(`El tópico ${envelope.type} no existe en el emulador. Ejecuta pubsub-init y reinicia el backend.`);
+    } catch (error) {
+        result.local = { ok: false, topic: envelope.type, error: error instanceof Error ? error.message : 'El emulador local no responde.' };
+        result.cloud = { ok: false, error: 'No se envió: primero tiene que estar disponible el emulador local.' };
+        result.error = 'No se publicó nada, ni en Google Cloud ni en el emulador.';
+        sendJson(response, 503, result);
+        return;
+    }
+
     try {
         const cloudMessageId = await cloud.topic(cloudTopicName).publishMessage({ json: envelope, attributes: messageAttributes(envelope) });
         result.cloud = { ok: true, messageId: cloudMessageId, topic: cloudTopicName };
