@@ -4,10 +4,6 @@ import { PubSub } from '@google-cloud/pubsub';
 import express from 'express';
 import { v7 as uuidv7 } from 'uuid';
 
-if (process.env.NODE_ENV === 'production') {
-    throw new Error('La página publicadora es solo para desarrollo; no se inicia con NODE_ENV=production.');
-}
-
 const port = Number(process.env.ERP_PUBLISHER_UI_PORT ?? 8090);
 const cloudProjectId = process.env.GROUP_H_GCP_PROJECT_ID;
 const cloudTopicName = process.env.GROUP_H_GCP_TOPIC;
